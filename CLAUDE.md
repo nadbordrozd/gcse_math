@@ -67,6 +67,7 @@ npm install                              # only needed for tests (KaTeX)
 python3 -m http.server 8077              # then open http://localhost:8077 (dev mode on localhost)
 node tests/validate.mjs [module|skill|archetype]   # must pass before committing generators
 node tests/sample.mjs <archetype|skill|module> --n=3 [--png=/tmp/dir]  # eyeball questions/diagrams
+node tests/sample.mjs <archetype> --difficulty=easy --exact=<seed>  # the exact question from a feedback report
 node tests/validate-sync.mjs              # progress links: round trip and merge rules
 node tests/validate-achievements.mjs      # achievements: creatures per topic, badge recipes, evaluation
 node tools/badges/badges.mjs generate all-missing --takes 2   # PixelLab badges (needs PIXELLAB_API_KEY; costs ~1p each)

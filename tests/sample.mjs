@@ -1,5 +1,6 @@
 // Print sample questions (and optionally render their diagrams to PNG) for eyeballing quality.
 // Usage: node tests/sample.mjs <archetype-id|skill-id|module> [--n=4] [--difficulty=all|easy|medium|hard] [--png=DIR] [--seed=1]
+// Reproduce a reported question exactly (feedback gives archetype · difficulty · seed): node tests/sample.mjs <archetype> --difficulty=easy --exact=<seed>
 // With --png, each visual is written as DIR/<archetype>-<difficulty>-<i>.png (needs rsvg-convert) so you can Read the image.
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -12,6 +13,7 @@ const n = Number(opt('n', 4));
 const diffArg = opt('difficulty', 'all');
 const pngDir = opt('png', '');
 const seed0 = Number(opt('seed', 1));
+const exact = opt('exact', '');
 const targets = args.filter((a) => !a.startsWith('--'));
 const moduleOf = new Map();
 for (const [name, m] of Object.entries(MODULES)) for (const g of m.generators) moduleOf.set(g.id, name);
@@ -23,8 +25,8 @@ if (pngDir) mkdirSync(pngDir, { recursive: true });
 for (const g of gens) {
   console.log(`\n================ ${g.id} (${g.skillId}) ================`);
   for (const d of diffs) {
-    for (let i = 0; i < n; i += 1) {
-      const seed = (seed0 + i) * 104729 + ['easy', 'medium', 'hard'].indexOf(d) * 7;
+    for (let i = 0; i < (exact ? 1 : n); i += 1) {
+      const seed = exact ? Number(exact) : (seed0 + i) * 104729 + ['easy', 'medium', 'hard'].indexOf(d) * 7;
       const q = generateSafely(g, seed, { difficulty: d });
       console.log(`\n[${d} #${i + 1}]${q.calculator ? ' (calculator)' : ''}${q.typed ? ` typed:${JSON.stringify(q.typed)}` : ''}`);
       console.log(strip(q.prompt));
