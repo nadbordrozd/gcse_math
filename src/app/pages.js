@@ -87,8 +87,10 @@ export function renderSettings(root) {
         <label class="btn import">Import progress<input type="file" accept="application/json" hidden></label>
         <button class="btn danger reset">Reset everything</button>
       </div>
-      <h2>Reported questions <span class="count">${flagged.length}</span></h2>
-      ${flagged.length ? `<ul class="flagged">${flagged.slice().reverse().map((f) => `<li><code>${esc(f.archetype)}</code> · ${esc(f.difficulty)} · seed ${f.seed}${f.note ? ` – “${esc(f.note)}”` : ''} <span class="muted small">${esc(f.at.slice(0, 10))}</span></li>`).join('')}</ul><button class="btn small clear-flags">Clear reports</button>` : '<p class="muted">Use “⚑ Report” under a question if something looks wrong.</p>'}
+      <h2>Feedback</h2>
+      <p>Spotted a wrong answer, a confusing explanation or a bug? Got an idea? Tell us – it goes straight to the person who makes the site. Under a question, use <b>⚑ Report</b> so the exact question is included.</p>
+      <div class="btn-row"><button type="button" class="btn" data-feedback="">💬 Send feedback</button></div>
+      ${flagged.length ? `<h3>What you have sent <span class="count">${flagged.length}</span></h3><ul class="flagged">${flagged.slice().reverse().map((f) => `<li>${f.archetype ? `<code>${esc(f.archetype)}</code> · ${esc(f.difficulty)} · seed ${f.seed}` : esc(f.kind || 'feedback')}${f.note ? ` – “${esc(f.note)}”` : ''} <span class="muted small">${esc(String(f.at).slice(0, 10))}</span></li>`).join('')}</ul><button class="btn small clear-flags">Clear this list</button>` : ''}
       ${isDev() ? devStats() : ''}
     </section>`;
   wireSend(root);
@@ -153,6 +155,8 @@ export function renderAbout(root) {
       <p>An optional timed paper across all topics, ordered from easiest to hardest like a real paper, with a rough grade estimate. Real papers include longer questions where you show working – these single-answer questions test the same skills.</p>
       <h2>Phone and laptop</h2>
       <p>There are no accounts: progress lives in the browser you use. To switch devices, go to <a href="#/settings">⚙︎ Settings</a> and send yourself a progress link. Opening it on the other device combines the two, so you can go back and forth without losing anything.</p>
+      <h2>Feedback</h2>
+      <p>Found a mistake or have an idea? Press <b>⚑ Report</b> under a question, the 💬 button at the bottom of a Learn page, or <a href="#" data-feedback="">💬 Send feedback</a> at the bottom of any page. Reports about a question include which question it was, so it can be fixed exactly.</p>
       <h2>Where the questions come from</h2>
       <p>Question types are modelled on real GCSE papers. Every question is generated fresh with new numbers, so you can practise as much as you like. Spot a problem? Use <b>⚑ Report</b>.</p>
     </section>`;

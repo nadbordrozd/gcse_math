@@ -11,6 +11,7 @@ import { backfillCompletions } from './state.js';
 import { renderSync } from './transfer.js';
 import { updateTodoCount, onMarkChange } from './marks.js';
 import { travel, isSideTrip, backButtonHTML } from './trail.js';
+import { flushFeedback } from './feedback.js';
 import { soundEnabled, setSoundEnabled, preloadSounds } from './sounds.js';
 
 const root = document.getElementById('app');
@@ -75,6 +76,7 @@ function setupSound() {
 
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (document.querySelector('.fb-overlay')) return; // the feedback dialog has the keyboard
   if (['TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
   if (document.activeElement?.tagName === 'INPUT' && document.activeElement.type !== 'radio' && document.activeElement.type !== 'checkbox' && !document.activeElement.classList.contains('typed-input')) return;
   const handled = (current === 'skill' || current === 'mixed') ? practiceKey(e) : current === 'check' ? checkKey(e) : current === 'learn' ? learnKey(e) : false;
@@ -88,3 +90,5 @@ backfillCompletions();
 syncAchievements({ announce: false }); // anything earned before achievements existed
 setupSound();
 route();
+flushFeedback();
+window.addEventListener('online', flushFeedback);

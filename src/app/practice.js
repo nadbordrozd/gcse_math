@@ -1,14 +1,15 @@
 // Practice sessions: one skill (#/skill/<id>) or mixed review (#/mixed).
 import { SKILL, UNIT, GENERATORS_BY_SKILL, GENERATOR, DEPENDENTS, TUTORIALS_BY_SKILL } from '../registry.js';
 import { generateSafely } from '../core.js';
-import { state, save, points, recordAnswer, difficultyFor, skillStatus, MASTERY_POINTS, CORRECT_POINTS, HINT_POINTS } from './state.js';
-import { esc, gradeBadge, higherBadge, progressBar, STATUS, areaStyle, AREA, isDev, randomSeed, toast } from './ui.js';
+import { state, points, recordAnswer, difficultyFor, skillStatus, MASTERY_POINTS, CORRECT_POINTS, HINT_POINTS } from './state.js';
+import { esc, gradeBadge, higherBadge, progressBar, STATUS, areaStyle, AREA, isDev, randomSeed } from './ui.js';
 import { mountQuestion } from './question.js';
 import { playSound } from './sounds.js';
 import { celebrateMastery, celebrating, syncAchievements } from './awards.js';
 import { visibleSkills, hasQuestions, isSecure, readyToLearn, todoSkills } from './plan.js';
 import { markToggleHTML } from './marks.js';
 import { backLabel } from './trail.js';
+import { openFeedback } from './feedback.js';
 
 let session = null;
 
@@ -151,7 +152,7 @@ function nextQuestion(root) {
     root.querySelector('.q-area').innerHTML = `<p class="empty">Sorry – this question type failed to generate (${esc(g.id)}). <button class="btn" onclick="location.reload()">Try again</button></p>`;
     return;
   }
-  s.current = q; s.lastArchetype = g.id; s.lastSkill = skillId;
+  s.current = q; s.lastArchetype = g.id; s.lastSkill = skillId; s.response = null; s.outcome = null;
   root.querySelector('.next-bar').hidden = true;
   root.querySelector('.keep-btn').hidden = true;
   root.querySelector('.next-btn').textContent = 'Next question →';
@@ -161,7 +162,7 @@ function nextQuestion(root) {
   s.ctl = mountQuestion(area, q, {
     mode: state.settings.answerMode,
     dontKnow: true,
-    onAnswer: ({ outcome }) => answered(root, q, outcome),
+    onAnswer: ({ outcome, response }) => { s.response = response; s.outcome = outcome; answered(root, q, outcome); },
   });
   if (s.mixed) {
     area.querySelector('.q-meta').insertAdjacentHTML('afterbegin', `<a class="q-skill" href="#/skill/${skill.id}" style="${areaStyle(skill.area)}">${gradeBadge(skill.grade)} ${esc(skill.title)}</a>`);
@@ -236,13 +237,11 @@ function finishSession(root) {
 function flagCurrent(btn) {
   const q = session?.current;
   if (!q) return;
-  const note = prompt('What looks wrong with this question? (optional)') ?? null;
-  if (note === null) return;
-  state.flagged.push({ archetype: q.archetype_id, seed: q.seed, difficulty: q.difficulty, note, at: new Date().toISOString() });
-  save();
-  btn.disabled = true;
-  btn.textContent = '⚑ Reported';
-  toast('Thanks – saved. You can see reports in Settings.');
+  openFeedback({ kind: 'question', q, response: session.response, outcome: session.outcome }).then((sent) => {
+    if (!sent) return;
+    btn.disabled = true;
+    btn.textContent = '⚑ Reported';
+  });
 }
 
 export function practiceKey(e) {

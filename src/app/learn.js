@@ -90,6 +90,7 @@ export function renderTutorial(root, id) {
           <div class="btn-row"><button class="btn another">Another question</button>${practiceButtons}</div>
         </section>` : (practiceButtons ? `<div class="btn-row">${practiceButtons}</div>` : '')}
       ${next.length ? `<section class="t-next"><h2>Where next?</h2><div class="learn-grid">${next.map(tutorialCard).join('')}</div></section>` : ''}
+      <p class="t-feedback"><button type="button" class="btn ghost small" data-feedback="explanation" data-tutorial="${esc(t.id)}">💬 Something wrong or unclear on this page?</button></p>
       ${backButtonHTML() ? `<div class="back-bar bottom">${backButtonHTML('primary')}</div>` : ''}
     </article>`;
   if (main && hasQuestions(main.id)) {
